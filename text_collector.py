@@ -9,10 +9,10 @@ fetcher = fetch_url.UrlFetcher()
 # input-url text-file name
 in_text_file = r'data\second_level_urls.txt'
 # output text-file name
-out_txt_file = r'E:\TextCorpus\corpus_f.txt'
+out_txt_file = r'E:\TextCorpus\corpus_g.txt'
 
 # tags and parameters
-tags = ['div', 'span', 'article', 'section']
+tags = ['div', 'span', 'article', 'section', 'form', 'main']
 parameters = {
     'min_text_lines': 4,
     'avg_line_len': 110,
@@ -20,8 +20,8 @@ parameters = {
     'max_line_len_p': 45,
     'max_tdot': 3,
     'max_colon': 12,
-    'max_int_txt_simi': 0.95,
-    'max_exr_txt_simi': 0.998,
+    # 'max_int_txt_simi': 0.95,
+    # 'max_exr_txt_simi': 0.998,
     'min_sent_score': 0.63
 }
 
@@ -34,7 +34,7 @@ random.shuffle(sec_level_url)
 df = pd.DataFrame({'urls': sec_level_url})
 df = df.drop_duplicates(subset='urls')
 # exclude visited urls
-visited_urls = open(r'data\visited_urls.txt', 'r', encoding='utf-8').read().split()
+visited_urls = open(r'E:\TextCorpus\visited_urls.txt', 'r', encoding='utf-8').read().split()
 df = df[~df['urls'].isin(visited_urls)]
 sec_level_url = df['urls'].to_list()
 print(f'{datetime.now():%d.%m.%yT%H:%M:%S} INFO:  {len(sec_level_url)} unique urls ({l}) found!')
@@ -59,15 +59,9 @@ for url in sec_level_url:
             if text_lines:
                 pr.save_text(url, title, text_lines, df, out_txt_file)
                 passed += 1
-            else:
-                article = pr.SearchByArticle(soup, parameters=parameters)
-                text_lines, df = article.get_article_text()
-                if text_lines:
-                    pr.save_text(url, title, text_lines, df, out_txt_file)
-                    passed += 1
             # end process----------------------------------------------------/
                     
-        with open(r'data\visited_urls.txt', 'a', encoding='utf-8') as f:
+        with open(r'E:\TextCorpus\visited_urls.txt', 'a', encoding='utf-8') as f:
             f.write(f'{url}\n')
                 
     if error == 5:

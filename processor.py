@@ -4,6 +4,7 @@ import json
 import statistics
 import unicodedata
 from bs4 import Tag
+from lxml import html as lxhtml
 from datetime import datetime
 import sqlite3
 conn = sqlite3.connect(r'data\metadata.db')
@@ -244,6 +245,27 @@ class SoupToTextlines:
         else:
             return None
 
+    def get_tag_attribs(self, tags: list=['div', 'span', 'article', 'section', 'form', 'main']):
+        '''Get all available unique tag and attribute:attribute-value as list of tuples
+        '''
+        tree = lxhtml.fromstring(str(self.soup))
+        # all available tags and first attribute:attribute-value
+        branches = [(tr.tag, dict(list(tr.attrib.items())[:1])) for tr in tree.iter()]
+
+        # filter tags, keep unique only
+        seen = set()
+        tag_attribs = []
+        for tag, attribs in branches:
+            if tag not in tags:
+                continue
+            key = f'{tag}-{attribs}'
+            if key in seen:
+                continue
+            seen.add(key)
+            tag_attribs.append((tag, attribs))
+        return tag_attribs
+
+
     def _is_text(self, text):
         return bool(len(re.findall(r'[a-zA-Z,.?!]', text)) > 0)
     
@@ -294,7 +316,7 @@ class SearchByArticle:
 
 # class > SearchAttributes
 class SearchByAttributes:
-    def __init__(self, soup, tags: list, parameters=dflt_parameters):
+    def __init__(self, soup, tags: list=None, parameters=dflt_parameters):
         self.soup = soup
         self.tags = tags
         self.parameters = parameters
@@ -303,22 +325,25 @@ class SearchByAttributes:
         metadata = []
 
         parser = SoupToTextlines(self.soup, self.parameters)
-        attributes: list = parser.get_attributes(self.tags)
+        attributes: list = parser.get_tag_attribs(self.tags)
         validator = TextValidator(self.parameters)
 
         for item in attributes:
-            for tag in self.tags:
-                text_lines: list = parser.get_textLines(tag, item)
+            # for tag in self.tags:
+            #     text_lines: list = parser.get_textLines(tag, item)
+            tag = item[0]
+            attribute = item[1]
+            text_lines: list = parser.get_textLines(tag, attribute)
 
-                if validator.is_valid(text_lines):
-                    # sentence scoring
-                    sentence_score = validator.sentence_score(text_lines)
-                    if sentence_score > self.parameters['min_sent_score']:
+            if validator.is_valid(text_lines):
+                # sentence scoring
+                sentence_score = validator.sentence_score(text_lines)
+                if sentence_score > self.parameters['min_sent_score']:
 
-                        meta = {'tag': tag, 'attribute': item}
-                        meta.update(validator.create_metadata(text_lines))
-                        meta.update({'sentence_score': sentence_score})
-                        metadata.append(meta)
+                    meta = {'tag': tag, 'attribute': attribute}
+                    meta.update(validator.create_metadata(text_lines))
+                    meta.update({'sentence_score': sentence_score})
+                    metadata.append(meta)
 
         if len(metadata) > 0:
             metadata = sorted(metadata, key=lambda on: on['sentence_score'], reverse=True)
