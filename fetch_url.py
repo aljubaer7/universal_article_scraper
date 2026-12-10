@@ -1,9 +1,9 @@
 import requests
 from bs4 import BeautifulSoup
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
+# from selenium import webdriver
+# from selenium.webdriver.chrome.options import Options
+# from selenium.webdriver.chrome.service import Service
+# from webdriver_manager.chrome import ChromeDriverManager
 import time
 
 
@@ -26,71 +26,71 @@ class UrlFetcher:
         self.fallback = fallback
         self.timeout = timeout
         
-        if self.fallback:
-            # create driver options
-            options = Options()
-            # 1. Set page load strategy to 'eager' (don't wait for images/resources)
-            options.page_load_strategy = 'none'  # or 'none' for even faster
-            # 10. Headless mode (faster if you don't need GUI)
-            options.add_argument('--headless=new')
-            # 2. Disable images
-            options.add_argument('--blink-settings=imagesEnabled=false')           
-            # 3. Disable JavaScript (optional - can break some sites but speeds up)
-            # options.add_argument('--disable-javascript')
-            # 4. Disable GPU and hardware acceleration
-            options.add_argument('--disable-gpu')
-            options.add_argument('--disable-software-rasterizer')
-            # 5. Memory and performance optimizations
-            options.add_argument('--disable-dev-shm-usage')
-            options.add_argument('--disable-setuid-sandbox')
-            options.add_argument('--no-sandbox')
-            # 6. Disable extensions and popups
-            options.add_argument('--disable-extensions')
-            options.add_argument('--disable-popup-blocking')
-            options.add_argument('--disable-notifications')
-            options.add_argument('--disable-geolocation')
-            # 7. Disable features that slow down loading
-            options.add_argument('--disable-blink-features=AutomationControlled')
-            options.add_argument('--disable-features=VizDisplayCompositor')
-            options.add_argument('--disable-features=IsolateOrigins,site-per-process')
-            # 8. Disable various resource types
-            options.add_argument('--disable-webgl')
-            options.add_argument('--disable-pepper-3d')
-            options.add_argument('--disable-accelerated-2d-canvas')
-            options.add_argument('--disable-accelerated-jpeg-decoding')
-            options.add_argument('--disable-accelerated-mjpeg-decode')
-            options.add_argument('--disable-accelerated-video-decode')
-            # 9. Reduce memory usage
-            options.add_argument('--max_old_space_size=512')
-            # 11. Disable logging and metrics
-            options.add_argument('--log-level=3')
-            options.add_argument('--silent')
-            options.add_experimental_option('excludeSwitches', ['enable-logging'])
-            # 12. Block specific resource types via experimental options
-            prefs = {
-                # Disable images
-                'profile.managed_default_content_settings.images': 2,
-                # Disable plugins (Flash, etc.)
-                'profile.managed_default_content_settings.plugins': 2,
-                # Disable notifications
-                'profile.managed_default_content_settings.notifications': 2,
-                # Disable autoplay
-                'profile.managed_default_content_settings.media_stream': 2,
-                # Disable geolocation
-                'profile.managed_default_content_settings.geolocation': 2,
-            }
-            options.add_experimental_option('prefs', prefs)
-            service = Service(ChromeDriverManager().install())
-            self.driver = webdriver.Chrome(options=options)
-            self.driver.set_page_load_timeout(7)
-            self.driver.execute_cdp_cmd('Network.setBlockedURLs', {
-                        'urls': [
-                            '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.avif', '*.svg', '*.ico',
-                            '*.mp4', '*.webm', '*.avi', '*.mov', '*.mkv',
-                            '*.mp3', '*.wav', '*.ogg', '*.flac',
-                            '*.woff', '*.woff2', '*.ttf', '*.otf', '*.eot', '*.json', '*.xml'
-                            # '*.css',
-                            ]})
+        # if self.fallback:
+        #     # create driver options
+        #     options = Options()
+        #     # 1. Set page load strategy to 'eager' (don't wait for images/resources)
+        #     options.page_load_strategy = 'none'  # or 'none' for even faster
+        #     # 10. Headless mode (faster if you don't need GUI)
+        #     options.add_argument('--headless=new')
+        #     # 2. Disable images
+        #     options.add_argument('--blink-settings=imagesEnabled=false')           
+        #     # 3. Disable JavaScript (optional - can break some sites but speeds up)
+        #     # options.add_argument('--disable-javascript')
+        #     # 4. Disable GPU and hardware acceleration
+        #     options.add_argument('--disable-gpu')
+        #     options.add_argument('--disable-software-rasterizer')
+        #     # 5. Memory and performance optimizations
+        #     options.add_argument('--disable-dev-shm-usage')
+        #     options.add_argument('--disable-setuid-sandbox')
+        #     options.add_argument('--no-sandbox')
+        #     # 6. Disable extensions and popups
+        #     options.add_argument('--disable-extensions')
+        #     options.add_argument('--disable-popup-blocking')
+        #     options.add_argument('--disable-notifications')
+        #     options.add_argument('--disable-geolocation')
+        #     # 7. Disable features that slow down loading
+        #     options.add_argument('--disable-blink-features=AutomationControlled')
+        #     options.add_argument('--disable-features=VizDisplayCompositor')
+        #     options.add_argument('--disable-features=IsolateOrigins,site-per-process')
+        #     # 8. Disable various resource types
+        #     options.add_argument('--disable-webgl')
+        #     options.add_argument('--disable-pepper-3d')
+        #     options.add_argument('--disable-accelerated-2d-canvas')
+        #     options.add_argument('--disable-accelerated-jpeg-decoding')
+        #     options.add_argument('--disable-accelerated-mjpeg-decode')
+        #     options.add_argument('--disable-accelerated-video-decode')
+        #     # 9. Reduce memory usage
+        #     options.add_argument('--max_old_space_size=512')
+        #     # 11. Disable logging and metrics
+        #     options.add_argument('--log-level=3')
+        #     options.add_argument('--silent')
+        #     options.add_experimental_option('excludeSwitches', ['enable-logging'])
+        #     # 12. Block specific resource types via experimental options
+        #     prefs = {
+        #         # Disable images
+        #         'profile.managed_default_content_settings.images': 2,
+        #         # Disable plugins (Flash, etc.)
+        #         'profile.managed_default_content_settings.plugins': 2,
+        #         # Disable notifications
+        #         'profile.managed_default_content_settings.notifications': 2,
+        #         # Disable autoplay
+        #         'profile.managed_default_content_settings.media_stream': 2,
+        #         # Disable geolocation
+        #         'profile.managed_default_content_settings.geolocation': 2,
+        #     }
+        #     options.add_experimental_option('prefs', prefs)
+        #     service = Service(ChromeDriverManager().install())
+        #     self.driver = webdriver.Chrome(options=options)
+        #     self.driver.set_page_load_timeout(7)
+        #     self.driver.execute_cdp_cmd('Network.setBlockedURLs', {
+        #                 'urls': [
+        #                     '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.avif', '*.svg', '*.ico',
+        #                     '*.mp4', '*.webm', '*.avi', '*.mov', '*.mkv',
+        #                     '*.mp3', '*.wav', '*.ogg', '*.flac',
+        #                     '*.woff', '*.woff2', '*.ttf', '*.otf', '*.eot', '*.json', '*.xml'
+        #                     # '*.css',
+        #                     ]})
 
 
     def getbybs(self, url: str):

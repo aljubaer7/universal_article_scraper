@@ -20,8 +20,6 @@ def collect_article_text(out_txt_file):
         'max_line_len_p': 45,
         'max_tdot': 3,
         'max_colon': 12,
-        # 'max_int_txt_simi': 0.95,
-        # 'max_exr_txt_simi': 0.998,
         'min_sent_score': 0.63
     }
 
@@ -60,10 +58,10 @@ def collect_article_text(out_txt_file):
                     pr.save_text(url, title, text_lines, df, out_txt_file)
                     passed += 1
                 # end process----------------------------------------------------/
-                        
+
             with open(r'E:\TextCorpus\visited_urls.txt', 'a', encoding='utf-8') as f:
                 f.write(f'{url}\n')
-                    
+
         if error == 5:
             print(f'\n{datetime.now():%d.%m.%yT%H:%M:%S} INFO:  5 consecutive errors!!')
             break
