@@ -3,7 +3,6 @@ import uuid
 import json
 import statistics
 import unicodedata
-from bs4 import Tag
 from lxml import html as lxhtml
 from datetime import datetime
 import sqlite3
@@ -170,7 +169,7 @@ class TextValidator:
                         previous_line = previous_line + current_line
                     else:
                         previous_line = previous_line + ' ' + current_line
-            result.append(current_line)
+            result.append(previous_line)
             return result
         return text_lines
 
@@ -217,34 +216,6 @@ class SoupToTextlines:
         self.soup = soup
         self.parameters = parameters
 
-    def get_attributes(self, tags):
-        '''Get all attributes within the soup and given tag list.'''
-        if self.soup:
-            all_attributes = []
-            for tag in tags:
-                attributes = [tags.attrs for tags in self.soup.find_all(tag) if tags.attrs]
-                all_attributes.extend(attributes)
-            seen = set()
-            unique_attributes = []
-            for d in all_attributes:
-                if not d:
-                    continue
-                first_key = next(iter(d))
-                first_value = d[first_key]
-                
-                if isinstance(first_value, list):
-                    key_value = ' '.join(first_value)
-                else:
-                    key_value = first_value
-                identifier = (first_key, key_value)
-                if identifier not in seen:
-                    seen.add(identifier)
-                    unique_attributes.append({first_key: key_value})
-            final_attributes = [item for item in unique_attributes if list(item.values())[0] not in ('row', 'column')]
-            return final_attributes
-        else:
-            return None
-
     def get_tag_attribs(self, tags: list=['div', 'span', 'article', 'section', 'form', 'main']):
         '''Get all available unique tag and attribute:attribute-value as list of tuples
         '''
@@ -264,7 +235,6 @@ class SoupToTextlines:
             seen.add(key)
             tag_attribs.append((tag, attribs))
         return tag_attribs
-
 
     def _is_text(self, text):
         return bool(len(re.findall(r'[a-zA-Z,.?!]', text)) > 0)
@@ -289,31 +259,6 @@ class SoupToTextlines:
             return text_lines
 
 
-# class > SearchByArticle
-class SearchByArticle:
-    def __init__(self, soup, tag='article', parameters=dflt_parameters):
-        self.soup = soup
-        self.tag = tag
-        self.parameters = parameters
-
-    def get_article_text(self):
-        tags = list({tag.name for tag in self.soup.find_all()})
-        if self.tag in tags:
-            parser = SoupToTextlines(self.soup, self.parameters)
-            validator = TextValidator(self.parameters)
-            text_lines = parser.get_textLines(self.tag)
-            
-            if validator.is_valid(text_lines):
-                sentence_score = validator.sentence_score(text_lines)
-
-                if sentence_score > self.parameters['min_sent_score']:
-                    metadata = {'tag': self.tag, 'attribute': 'n/a'}
-                    metadata.update(validator.create_metadata(text_lines))
-                    metadata.update({'sentence_score': sentence_score})
-                    return text_lines, metadata
-        return None, None
-    
-
 # class > SearchAttributes
 class SearchByAttributes:
     def __init__(self, soup, tags: list=None, parameters=dflt_parameters):
@@ -329,8 +274,6 @@ class SearchByAttributes:
         validator = TextValidator(self.parameters)
 
         for item in attributes:
-            # for tag in self.tags:
-            #     text_lines: list = parser.get_textLines(tag, item)
             tag = item[0]
             attribute = item[1]
             text_lines: list = parser.get_textLines(tag, attribute)
