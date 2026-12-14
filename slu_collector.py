@@ -29,7 +29,7 @@ def collect_second_level_urls(min_delay: int = 36):
 
         ic = 0
         for url in first_level_urls:
-            soup = fetcher.get_soup(url)
+            soup = fetcher.getbybs(url)
             slu = collector.get_slurl(url, soup, max_url=30)
             if slu:
                 with open(out_txt_file, 'a', encoding='utf-8') as f:

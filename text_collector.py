@@ -68,5 +68,6 @@ def collect_article_text(out_txt_file):
         ic += 1
         print(f'\r{datetime.now():%d.%m.%yT%H:%M:%S} INFO:  Visiting urls {ic}/{len(sec_level_url)}. Success rate {round((passed/ic)*100, 1)}%', end='')
 
+out_txt_file = r'E:\TextCorpus\corpus_g.txt'# output text-file name
 if __name__ == '__main__':
-    collect_article_text()
+    collect_article_text(out_txt_file)
