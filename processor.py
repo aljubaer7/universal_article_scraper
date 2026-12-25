@@ -18,8 +18,6 @@ dflt_parameters = {
     'max_line_len_p': 50,
     'max_tdot': 5,
     'max_colon': 15,
-    'max_int_txt_simi': 0.95,
-    'max_exr_txt_simi': 0.998,
     'min_sent_score': 0.50
 }
 

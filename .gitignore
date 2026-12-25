@@ -1,7 +1,7 @@
 test.ipynb
 .ipynb_checkpoints
 saved_soups/
-test/
 __pycache__/
 downloaded_files/
 latest_logs/
+.env

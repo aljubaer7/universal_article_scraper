@@ -4,8 +4,7 @@ fetcher = fetch_url.UrlFetcher()
 import collect_urls
 collector = collect_urls.CollectUrls()
 
-## get base-urls
-# with open(r'data\base_urls.txt', 'r') as f:
+# get base-urls
 base_urls = open(r'data\base_urls.txt', 'r').read().split()
 print(f'{datetime.now():%d.%m.%yT%H:%M:%S} INFO:  {len(base_urls)} base-urls found.')
 

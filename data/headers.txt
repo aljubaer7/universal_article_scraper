@@ -2,7 +2,7 @@
     'accept': '*/*',
     'accept-language': 'en-GB,en-US;q=0.9,en;q=0.8,bn;q=0.7',
     'priority': 'u=1',
-    'referer': 'https://duckduckgo.com/',
+    'referer': 'https://www.google.com/',
     'sec-ch-ua': '"Not)A;Brand";v="8", "Chromium";v="138", "Google Chrome";v="138"',
     'sec-ch-ua-mobile': '?0',
     'sec-ch-ua-platform': '"Windows"',

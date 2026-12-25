@@ -6,6 +6,10 @@ import processor as pr
 import fetch_url
 fetcher = fetch_url.UrlFetcher()
 
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 def collect_article_text(out_txt_file):
 
     # input-url text-file name
@@ -32,7 +36,9 @@ def collect_article_text(out_txt_file):
     df = pd.DataFrame({'urls': sec_level_url})
     df = df.drop_duplicates(subset='urls')
     # exclude visited urls
-    visited_urls = open(r'E:\TextCorpus\visited_urls.txt', 'r', encoding='utf-8').read().split()
+    output_dir = os.getenv('EXPORT_DIR')
+    visited_urls_file = os.path.join(output_dir, 'visited_urls.txt')
+    visited_urls = open(visited_urls_file, 'r', encoding='utf-8').read().split()
     df = df[~df['urls'].isin(visited_urls)]
     sec_level_url = df['urls'].to_list()
     print(f'{datetime.now():%d.%m.%yT%H:%M:%S} INFO:  {len(sec_level_url)} unique urls ({l}) found!')
@@ -59,7 +65,7 @@ def collect_article_text(out_txt_file):
                     passed += 1
                 # end process----------------------------------------------------/
 
-            with open(r'E:\TextCorpus\visited_urls.txt', 'a', encoding='utf-8') as f:
+            with open(visited_urls_file, 'a', encoding='utf-8') as f:
                 f.write(f'{url}\n')
 
         if error == 5:
@@ -68,6 +74,8 @@ def collect_article_text(out_txt_file):
         ic += 1
         print(f'\r{datetime.now():%d.%m.%yT%H:%M:%S} INFO:  Visiting urls {ic}/{len(sec_level_url)}. Success rate {round((passed/ic)*100, 1)}%', end='')
 
-out_txt_file = r'E:\TextCorpus\corpus_g.txt'# output text-file name
 if __name__ == '__main__':
-    collect_article_text(out_txt_file)
+    corpus = 'corpus_g.txt'
+    output_dir = os.getenv('EXPORT_DIR')
+    out_corpus_file = os.path.join(output_dir, corpus)
+    collect_article_text(out_corpus_file)

@@ -200,7 +200,7 @@ https://www.chinadaily.com.cn/
 https://www.chinadaily.com.cn/business
 https://www.chinadaily.com.cn/culture
 https://en.people.cn/
-http://en.people.cn/business/index.html
+https://en.people.cn/business/index.html
 https://en.people.cn/90882/index.html
 https://en.people.cn/202936/index.html
 https://english.news.cn/
@@ -233,6 +233,10 @@ https://timesofindia.indiatimes.com/blogs/environment/
 https://timesofindia.indiatimes.com/blogs/tech/
 https://timesofindia.indiatimes.com/blogs/science/
 https://timesofindia.indiatimes.com/technology
+https://www.financialexpress.com/
+https://www.financialexpress.com/business/
+https://www.financialexpress.com/life/technology/
+https://www.financialexpress.com/life/science/
 https://www.thehindu.com/
 https://www.thehindu.com/news/national/
 https://www.thehindu.com/sci-tech/health/

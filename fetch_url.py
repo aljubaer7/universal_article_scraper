@@ -1,10 +1,13 @@
-import os
 import requests
 from bs4 import BeautifulSoup
-
 import sqlite3
-conn = sqlite3.connect(r'E:\TextCorpus\saved_soup.db')
-cursor = conn.cursor()
+
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+output_dir = os.getenv('EXPORT_DIR')
+saved_html_path = os.getenv('SAVED_HTML_PATH')
 
 with open(r'data\headers.txt', 'r') as f:
     headers = eval(f.read())
@@ -35,16 +38,20 @@ class UrlFetcher:
         except Exception as e:
             return BeautifulSoup(f'<status_code>11001</status_code><status>{e}</status>', 'html.parser')
 
-    def get_saved_soup(url):
+    def get_saved_soup(url, path):
+        db = 'saved_soup.db'
+        db_path = os.path.join(path, db)
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
         query = f"select file_name from saved_soup where url='{url}'"
         cursor.execute(query)
+
         file_name = cursor.fetchall()
         if file_name:
             file_name = file_name[0][0]
-            path = r'E:\TextCorpus\saved_soups'
-            file_path = os.path.join(path, file_name)
+            html_file_path = os.path.join(saved_html_path, file_name)
             
-            with open(file_path, 'r', encoding='utf-8') as f:
+            with open(html_file_path, 'r', encoding='utf-8') as f:
                 html_content = f.read()
             soup = BeautifulSoup(html_content, 'lxml')
             for tag in soup(avoid_tags):
