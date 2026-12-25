@@ -1,6 +1,5 @@
-test.ipynb
+test/
 .ipynb_checkpoints
-saved_soups/
 __pycache__/
 downloaded_files/
 latest_logs/
