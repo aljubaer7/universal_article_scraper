@@ -23,7 +23,7 @@ class UrlFetcher:
         session = requests.Session()
         session.headers.update(headers)
         try:
-            response = session.get(url, timeout=self.timeout) # out
+            response = session.get(url, timeout=self.timeout)
             if response.status_code == 200:
                 soup = BeautifulSoup(response.content, "lxml")
                 for tag in soup(avoid_tags):
@@ -38,13 +38,13 @@ class UrlFetcher:
         except Exception as e:
             return BeautifulSoup(f'<status_code>11001</status_code><status>{e}</status>', 'html.parser')
 
-    def get_saved_soup(url, path):
+    def get_saved_soup(self, url, path):
         db = 'saved_soup.db'
         db_path = os.path.join(path, db)
         conn = sqlite3.connect(db_path)
         cursor = conn.cursor()
-        query = f"select file_name from saved_soup where url='{url}'"
-        cursor.execute(query)
+        query = f"select file_name from saved_soup where url=?"
+        cursor.execute(query, (url,))
 
         file_name = cursor.fetchall()
         if file_name:

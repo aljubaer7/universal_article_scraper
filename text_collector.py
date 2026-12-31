@@ -59,9 +59,9 @@ def collect_article_text(out_txt_file):
                 title = soup.title.text.strip().split('|')[0].split(' - ')[0].strip()
                 # main process----------------------------------------------------/
                 text = pr.SearchByAttributes(soup, tags, parameters=parameters)
-                text_lines, df = text.loop_attributes()
+                text_lines, meta = text.loop_attributes()
                 if text_lines:
-                    pr.save_text(url, title, text_lines, df, out_txt_file)
+                    pr.save_text(url, title, text_lines, out_txt_file)
                     passed += 1
                 # end process----------------------------------------------------/
 

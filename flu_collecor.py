@@ -21,6 +21,6 @@ for url in base_urls:
     print(f'{datetime.now():%d.%m.%yT%H:%M:%S} INFO:  Base-url: {url} - {len(fl_urls)} first-level urls found.')
 
 
-with open(r'data\first_level_urls.txt', 'a', encoding='utf-8') as f:
+with open(r'data\new_first_level_urls.txt', 'a', encoding='utf-8') as f:
     f.writelines(f'{item}\n' for item in first_level_urls)
 print(f'{datetime.now():%d.%m.%yT%H:%M:%S} INFO: {len(first_level_urls)} first-level urls saved successfully.')

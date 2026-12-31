@@ -1,11 +1,19 @@
 # import fetch_url
 from urllib.parse import urlparse, urljoin
-import random
 
 with open(r'data\excludeables.txt', 'r') as f: # excludeable domains
     excludeables = [item.strip() for item in f]
 
 class CollectUrls:
+    def __init__(self):
+        pass
+
+    def get_url_domain(self, url: str, prefix:str = 'www.'):
+        """
+        Extract domain name from an url.
+        Ex. https://www.example.com/category -> example.com
+        """
+        return urlparse(url).netloc.removeprefix(prefix)
 
     def is_valid_url(self, base_url: str, url: str) -> bool:
         """
@@ -23,8 +31,8 @@ class CollectUrls:
         if any(link in url for link in excludeables):
             return False
         # Exclude external domains
-        base_domain = urlparse(base_url).netloc.removeprefix("www.")
-        url_domain = urlparse(url).netloc.removeprefix("www.")
+        base_domain = self.get_url_domain(base_url)
+        url_domain = self.get_url_domain(url)
 
         return base_domain == url_domain
 
@@ -37,7 +45,7 @@ class CollectUrls:
         filtered_urls = []
         for url in raw_urls:
             # Not a URL
-            if not url.startswith(("http://", "https://")):
+            if not url.startswith(("http://", "https://", "www.")):
                 continue
             # Exclude base URL
             if url.rstrip("/") == base_url.rstrip("/"):
@@ -46,11 +54,8 @@ class CollectUrls:
             if any(link in url for link in excludeables):
                 continue
             # Exclude external domains
-            base_domain = urlparse(base_url).netloc.split('www.')[-1].split('.')[0]
-            url_domain = urlparse(url).netloc.split('www.')[-1].split('.')[0]
-
-
-            # if not urlparse(url).netloc == urlparse(base_url).netloc:
+            base_domain = self.get_url_domain(base_url)
+            url_domain = self.get_url_domain(url)
             if not base_domain == url_domain:
                 continue
             filtered_urls.append(url)
@@ -124,7 +129,7 @@ class CollectUrls:
         # filter by title and url-tail
         slu = []
         for url, title in urls.items():
-            hyp_cnt = max(urlparse(url).path.split('/'), key=len).count('-')
+            hyp_cnt = max(urlparse(url).path.split('/'), key=len).count('-') # hyphen count in url
             if hyp_cnt > 4 or len(title) > 35:
                 slu.append(url)
         

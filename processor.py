@@ -6,7 +6,6 @@ import unicodedata
 from lxml import html as lxhtml
 from datetime import datetime
 import sqlite3
-conn = sqlite3.connect(r'data\metadata.db')
 
 # pronouns & prepositions
 pnoun_preps = open(r'data\pnoun_prep.txt', 'r', encoding='utf-8').read().lower().split()
@@ -34,7 +33,7 @@ class TextValidator:
             lines: int = len(text_lines) # lines inside text-lines
             line_lens: list = [len(i) for i in text_lines] # length of each individual line
             text_len: int = sum(line_lens) # total length of text across all lines
-            avg: float = round(statistics.mean(line_lens), 2) # average text per line
+            avg: float = round(statistics.mean(line_lens), 2) # average characters per line
             max_len_p: float = round(((max(line_lens) / text_len) * 100), 2) # text percentage of largest line
             text = ' '.join(text_lines)
             tdot: str = text.count('...') + text.count('…')
@@ -142,7 +141,7 @@ class TextValidator:
     def _starting_space(self, text):
         return bool(text[0].isspace())
     def _end_punctuation(self, text):
-        text = re.sub(r'[^a-zA-Z0-9:;,.?!]/', '', text)
+        text = re.sub(r'[^a-zA-Z0-9:;,.?!]', '', text)
         return bool(text[-1] in '.?!')
     def _start_capital(self, text):
         if text[0].isnumeric():
@@ -237,7 +236,7 @@ class SoupToTextlines:
     def _is_text(self, text):
         return bool(len(re.findall(r'[a-zA-Z,.?!]', text)) > 0)
     
-    def get_textLines(self, tag, attribute=None, exclude=True):
+    def get_textLines(self, tag, attribute=None, clean=True):
         '''Get text lines as list from given single tag and single attribute'''
         html_content = self.soup.find(tag, attribute) if attribute else self.soup.find(tag)
 
@@ -247,7 +246,7 @@ class SoupToTextlines:
             text_lines = [i for innrelist in lines for i in innrelist]
             text_lines = [line for line in text_lines if self._is_text(line) and '\t' not in line]
 
-            if exclude:
+            if clean:
                 validator = TextValidator(self.parameters)
                 text_lines = validator.join_broken_lines(text_lines)
                 text_lines = validator.filter_text_lines(text_lines)
@@ -297,7 +296,7 @@ class SearchByAttributes:
 
 
 # def > save_text(url, title, text_lines, df, text_file, sql=False)
-def save_text(url, title, text_lines, df, txt_file, sql=False):
+def save_text(url, title, text_lines, txt_file, sql=False, meta=None):
     uid = f'{datetime.now():D%d%m%yT%H%M%S}_{uuid.uuid4().hex}'
     
     with open(txt_file, 'a', encoding='utf-8') as f:
@@ -307,8 +306,9 @@ def save_text(url, title, text_lines, df, txt_file, sql=False):
         f.writelines(f'{line}\n' for line in text_lines)
         f.write('\n')
     if sql:
+        conn = sqlite3.connect(r'data\metadata.db')
         table_name = f'{txt_file.split("\\")[1].split('.')[0]}_metadata'
-        sql = df.copy()
+        sql = meta.copy()
         sql['attribute'] = sql['attribute'].apply(json.dumps)
         # create url column
         sql.insert(0, 'url', url)
