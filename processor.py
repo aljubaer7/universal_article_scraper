@@ -1,14 +1,13 @@
 import re
 import uuid
 import json
-import statistics
 import unicodedata
 from lxml import html as lxhtml
 from datetime import datetime
 import sqlite3
 
 # pronouns & prepositions
-pnoun_preps = open(r'data\pnoun_prep.txt', 'r', encoding='utf-8').read().lower().split()
+stop_words = open(r'data\stop_words.txt', 'r', encoding='utf-8').read().lower().split()
 # default parameters
 dflt_parameters = { 
     'min_text_lines': 4,
@@ -33,7 +32,7 @@ class TextValidator:
             lines: int = len(text_lines) # lines inside text-lines
             line_lens: list = [len(i) for i in text_lines] # length of each individual line
             text_len: int = sum(line_lens) # total length of text across all lines
-            avg: float = round(statistics.mean(line_lens), 2) # average characters per line
+            avg: float = round((sum(line_lens) / len(line_lens)), 2) # average characters per line
             max_len_p: float = round(((max(line_lens) / text_len) * 100), 2) # text percentage of largest line
             text = ' '.join(text_lines)
             tdot: str = text.count('...') + text.count('…')
@@ -170,41 +169,53 @@ class TextValidator:
             return result
         return text_lines
 
-    # nlp scoring
-    def sentence_score(self, text_lines: list):
-        scores = []
+    # count of stop-words in a text
+    def sw_count(self, text: str=None):
+        if text:
+            words = text.lower().split()
+            swc = len([w for w in words if w in stop_words])
+            return swc
+        return 0
 
-        for line in text_lines:
+    # nlp scoring
+    def sentence_score(self, text: str=None):
+        if text:
             score = 0.999
 
             # start capitalization
-            fst_word = re.sub(r'[^a-zA-Z\s]', '', line.split()[0])
+            fst_word = re.sub(r'[^a-zA-Z\s]', '', text.split()[0])
             if not fst_word.istitle():
                 score -= 0.40
 
             # end puncuation
-            chrs = re.sub(r'[^a-zA-Z.!?]', '', line)
+            chrs = re.sub(r'[^a-zA-Z.!?]', '', text)
             end_chr = chrs[-1] if chrs else ''
             if end_chr not in ('.', '!', '?'):
                 score -= 0.40
 
             # word count
-            word_count = len(line.split())
+            word_count = len(text.split())
             if word_count < 5:
                 score -= 0.099 * 2
 
             # UPPER-CASE count
-            upper_count = sum([word.isupper() for word in line.split()])
+            upper_count = sum([word.isupper() for word in text.split()])
             if upper_count > 5:
                 score -= 0.099
 
-            # pronoun preposition count
-            pnoun_prep_count = sum([1 if w.lower() in pnoun_preps else 0 for w in line.split()])
-            if pnoun_prep_count < 3:
+            # stop-words count
+            if self.sw_count(text) <= 3:
                 score -= 0.001 * 2
 
-            scores.append(score)
-        return statistics.mean(scores)
+            return score
+        return 0.0
+
+    # average sentence score of all text-lines
+    def sentence_score_mean(self, text_lines: list=None):
+        if text_lines:
+            scores = [self.sentence_score(line) for line in text_lines]
+            return sum(scores) / len(scores)
+        return 0.0
     
 
 # soup to text lines
@@ -277,7 +288,7 @@ class SearchByAttributes:
 
             if validator.is_valid(text_lines):
                 # sentence scoring
-                sentence_score = validator.sentence_score(text_lines)
+                sentence_score = validator.sentence_score_mean(text_lines)
                 if sentence_score > self.parameters['min_sent_score']:
 
                     meta = {'tag': tag, 'attribute': attribute}
